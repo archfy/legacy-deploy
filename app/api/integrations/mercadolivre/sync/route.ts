@@ -1,0 +1,361 @@
+import { logIntegration } from '@/lib/integrations/observability'
+import { parseBody, schemas } from '@/lib/api-schemas'
+import { SYNCABLE_STATUSES } from '@/lib/integrations/status-model'
+import { NextRequest, NextResponse } from 'next/server'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { getErrorMessage } from '@/lib/error-utils'
+import { getMlToken } from '@/lib/ml-token'
+import { verifyWorkspaceAccess, checkPermission } from '@/lib/api-auth'
+
+export const maxDuration = 300 // 5 min (Vercel Pro)
+
+const delay = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+type MercadoLivreIntegrationMetadata = {
+  seller_id?: string
+  last_sync?: string
+}
+
+type MercadoLivreOrderSearchItem = {
+  id?: string | number
+  date_created?: string
+  total_amount?: string | number
+  status?: string
+  payments?: Array<{
+    id?: string | number
+    payment_method_id?: string
+    status?: string
+  }>
+  buyer?: {
+    id?: string | number
+    nickname?: string
+  }
+  order_items?: Array<{
+    quantity?: string | number
+    unit_price?: string | number
+    sale_fee?: string | number
+    item?: {
+      id?: string | number
+      title?: string
+      seller_sku?: string
+    }
+  }>
+  shipping?: {
+    id?: string | number
+  }
+  currency_id?: string
+}
+
+type MercadoLivreOrderSearchResponse = {
+  results?: MercadoLivreOrderSearchItem[]
+  paging?: {
+    total?: number
+  }
+}
+
+type MercadoPagoPaymentDetail = {
+  transaction_details?: {
+    net_received_amount?: string | number
+    total_paid_amount?: string | number
+  }
+}
+
+type MercadoLivreShipmentDetail = {
+  shipping_option?: {
+    list_cost?: string | number
+  }
+}
+
+function getMonthChunks(months: number): { from: string; to: string; label: string }[] {
+  const chunks: { from: string; to: string; label: string }[] = []
+  const now = new Date()
+
+  for (let i = months - 1; i >= 0; i--) {
+    const start = new Date(now.getFullYear(), now.getMonth() - i, 1)
+    const end = i === 0
+      ? now
+      : new Date(now.getFullYear(), now.getMonth() - i + 1, 0, 23, 59, 59)
+
+    const from = start.toISOString().split('T')[0] + 'T00:00:00.000-00:00'
+    const to = end.toISOString().split('T')[0] + 'T23:59:59.999-00:00'
+    const label = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}`
+
+    chunks.push({ from, to, label })
+  }
+
+  return chunks
+}
+
+export async function POST(req: NextRequest) {
+  const parsed = await parseBody(req, schemas.mlSync)
+  if (parsed.error) return parsed.error
+  const { workspace_id, months, days } = parsed.data
+
+  const auth = await verifyWorkspaceAccess(workspace_id)
+  if ('error' in auth) return NextResponse.json({ error: auth.error }, { status: auth.status })
+  if (!checkPermission(auth, 'integracoes')) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+
+  // Support both months and days params
+  const syncMonths = days ? Math.max(1, Math.ceil(days / 30)) : (months || 6)
+
+  try {
+    const accessToken = await getMlToken(workspace_id)
+
+    // Get seller_id and check last_sync
+    const { data: integration } = await createAdminClient()
+      .from('workspace_integrations')
+      .select('metadata')
+      .eq('workspace_id', workspace_id)
+      .eq('provider', 'mercadolivre')
+      .in('status', [...SYNCABLE_STATUSES])
+      .single()
+
+    const metadata = (integration?.metadata ?? null) as MercadoLivreIntegrationMetadata | null
+
+    if (!metadata?.seller_id) {
+      return NextResponse.json({ error: 'Seller ID not found' }, { status: 404 })
+    }
+
+    const sellerId = metadata.seller_id
+    // Smart sync: if last_sync exists, always re-fetch last 3 days; otherwise full 180 days in monthly chunks
+    const lastSync = metadata.last_sync
+    const useSmartSync = lastSync && !months && !days
+    const effectiveMonths = useSmartSync ? 1 : syncMonths
+
+    // For smart sync, override chunks to only cover last 3 days
+    let monthChunks: { from: string; to: string; label: string }[]
+    if (useSmartSync) {
+      const now = new Date()
+      const threeDaysAgo = new Date(now)
+      threeDaysAgo.setDate(threeDaysAgo.getDate() - 3)
+      monthChunks = [{
+        from: threeDaysAgo.toISOString().split('T')[0] + 'T00:00:00.000-00:00',
+        to: now.toISOString().split('T')[0] + 'T23:59:59.999-00:00',
+        label: 'last-3-days',
+      }]
+    } else {
+      monthChunks = getMonthChunks(effectiveMonths)
+    }
+
+    logIntegration('ml_sync_log', { provider: 'mercadolivre', message: `ml_sync_log` })
+    let totalSynced = 0
+    const monthResults: { month: string; orders: number }[] = []
+    const upsertErrors: string[] = []
+
+    for (const chunk of monthChunks) {
+      const monthOrders: MercadoLivreOrderSearchItem[] = []
+      let offset = 0
+      const limit = 50
+
+      // Paginate orders for this month
+      while (true) {
+        const url =
+          `https://api.mercadolibre.com/orders/search?seller=${sellerId}` +
+          `&order.date_created.from=${chunk.from}` +
+          `&order.date_created.to=${chunk.to}` +
+          `&sort=date_desc&limit=${limit}&offset=${offset}`
+
+        const res: Response = await fetch(url, {
+          headers: { Authorization: `Bearer ${accessToken}` },
+          signal: AbortSignal.timeout(15000),
+        })
+
+        if (!res.ok) {
+          const errText = await res.text()
+          logIntegration('ml_sync_error', { level: 'error', provider: 'mercadolivre', message: errText })
+          break
+        }
+
+        const json = await res.json() as MercadoLivreOrderSearchResponse
+        const orders = json.results || []
+        monthOrders.push(...orders)
+
+        const total = json.paging?.total ?? 0
+        if (offset + limit >= total || orders.length === 0) break
+        offset += limit
+
+        await delay(200)
+      }
+
+      // Fetch payment details in parallel batches (ML API has fee_details only on /v1/payments/{id})
+      const paymentCache = new Map<string, MercadoPagoPaymentDetail | null>()
+      const shippingCache = new Map<string, MercadoLivreShipmentDetail | null>()
+
+      // Collect unique payment and shipping IDs
+      const paymentIds: string[] = []
+      const shippingIds: string[] = []
+      for (const order of monthOrders) {
+        const pid = order.payments?.[0]?.id
+        if (pid && !paymentCache.has(String(pid))) {
+          paymentIds.push(String(pid))
+          paymentCache.set(String(pid), null) // mark as pending
+        }
+        const sid = order.shipping?.id
+        if (sid && !shippingCache.has(String(sid))) {
+          shippingIds.push(String(sid))
+          shippingCache.set(String(sid), null)
+        }
+      }
+
+      // Fetch payment and shipment details in parallel
+
+      // Fetch payment details in batches of 20 concurrently
+      for (let b = 0; b < paymentIds.length; b += 20) {
+        const batch = paymentIds.slice(b, b + 20)
+        const results = await Promise.allSettled(
+          batch.map(async (pid) => {
+            const res = await fetch(`https://api.mercadopago.com/v1/payments/${pid}`, {
+              headers: { Authorization: `Bearer ${accessToken}` },
+              signal: AbortSignal.timeout(10000),
+            })
+            if (!res.ok) return null
+            return res.json()
+          })
+        )
+        for (let i = 0; i < batch.length; i++) {
+          const r = results[i]
+          if (r.status === 'fulfilled' && r.value) {
+            paymentCache.set(batch[i], r.value)
+          }
+        }
+        if (b + 20 < paymentIds.length) await delay(300)
+      }
+
+      // Fetch shipment details in batches of 20 concurrently
+      for (let b = 0; b < shippingIds.length; b += 20) {
+        const batch = shippingIds.slice(b, b + 20)
+        const results = await Promise.allSettled(
+          batch.map(async (sid) => {
+            const res = await fetch(`https://api.mercadolibre.com/shipments/${sid}`, {
+              headers: { Authorization: `Bearer ${accessToken}` },
+              signal: AbortSignal.timeout(10000),
+            })
+            if (!res.ok) return null
+            return res.json()
+          })
+        )
+        for (let i = 0; i < batch.length; i++) {
+          const r = results[i]
+          if (r.status === 'fulfilled' && r.value) {
+            shippingCache.set(batch[i], r.value)
+          }
+        }
+        if (b + 20 < shippingIds.length) await delay(300)
+      }
+
+      // Parse orders with fee breakdown from enriched data
+      const orderRows = monthOrders.map((order) => {
+        const revenue = Number(order.total_amount || 0)
+        const createdAt = order.date_created || ''
+        const date = createdAt.split('T')[0] || ''
+
+        const orderItems = order.order_items || []
+        const items = orderItems.map((item) => ({
+          item_id: String(item.item?.id || ''),
+          title: item.item?.title || '',
+          quantity: Number(item.quantity || 1),
+          unit_price: Number(item.unit_price || 0),
+          sku: item.item?.seller_sku || null,
+        }))
+
+        // Extract commission from sale_fee (already includes fixed fee component)
+        let mlCommission = 0
+        for (const item of orderItems) {
+          mlCommission += Number(item.sale_fee || 0)
+        }
+
+        // Fallback: if sale_fee not available, try payment transaction_details
+        if (mlCommission === 0) {
+          const paymentId = String(order.payments?.[0]?.id || '')
+          const paymentDetail = paymentCache.get(paymentId) || {}
+          const txDetails = paymentDetail.transaction_details
+          if (txDetails?.net_received_amount != null && txDetails?.total_paid_amount != null) {
+            mlCommission = Math.abs(Number(txDetails.total_paid_amount) - Number(txDetails.net_received_amount))
+          }
+        }
+
+        // Frete: use shipping_option.list_cost (actual seller shipping charge)
+        const shippingId = String(order.shipping?.id || '')
+        const shipmentDetail = shippingCache.get(shippingId) || {}
+        const listCost = shipmentDetail?.shipping_option?.list_cost
+        const freteCusto = listCost != null ? Math.max(0, Number(listCost)) : 0
+
+        const totalFee = mlCommission
+        const netRevenueFull = revenue - mlCommission - freteCusto
+
+        return {
+          workspace_id,
+          order_id: String(order.id),
+          date,
+          status: order.status || 'unknown',
+          revenue,
+          shipping_cost: freteCusto,
+          marketplace_fee: totalFee,
+          net_revenue: revenue - totalFee,
+          ml_commission: mlCommission,
+          ml_fixed_fee: 0,
+          ml_financing_fee: 0,
+          frete_custo: freteCusto,
+          net_revenue_full: netRevenueFull,
+          payment_method: order.payments?.[0]?.payment_method_id || null,
+          payment_status: order.payments?.[0]?.status || null,
+          buyer_id: String(order.buyer?.id || ''),
+          buyer_nickname: order.buyer?.nickname || '',
+          items,
+          shipping_id: shippingId || null,
+          currency: order.currency_id || 'BRL',
+        }
+      })
+
+      // Upsert in batches
+      let monthSynced = 0
+      if (orderRows.length > 0) {
+        for (let i = 0; i < orderRows.length; i += 200) {
+          const batch = orderRows.slice(i, i + 200)
+          try {
+            const { error: upsertErr } = await createAdminClient()
+              .from('ml_orders')
+              .upsert(batch, { onConflict: 'workspace_id,order_id' })
+            if (upsertErr) {
+              logIntegration('ml_sync_error', { level: 'error', provider: 'mercadolivre', message: `ml_sync_error` })
+              upsertErrors.push(`${chunk.label} batch ${i}: ${upsertErr.message}`)
+            } else {
+              monthSynced += batch.length
+            }
+          } catch (error: unknown) {
+            const message = getErrorMessage(error)
+            logIntegration('ml_sync_error', { level: 'error', provider: 'mercadolivre', message: `ml_sync_error` })
+            upsertErrors.push(`${chunk.label} batch ${i}: EXCEPTION: ${message}`)
+          }
+        }
+      }
+
+      totalSynced += monthSynced
+      monthResults.push({ month: chunk.label, orders: monthSynced })
+      logIntegration('ml_sync_log', { provider: 'mercadolivre', message: `ml_sync_log` })
+
+      await delay(200)
+    }
+
+    // Update last_sync in metadata
+    await createAdminClient()
+      .from('workspace_integrations')
+      .update({
+        metadata: { ...(metadata ?? {}), last_sync: new Date().toLocaleDateString('sv-SE') },
+      })
+      .eq('workspace_id', workspace_id)
+      .eq('provider', 'mercadolivre')
+
+    return NextResponse.json({
+      synced: totalSynced,
+      months_processed: monthResults.length,
+      months: monthResults,
+      smart: !!lastSync,
+      ...(upsertErrors.length > 0 && { upsert_errors: upsertErrors }),
+    })
+  } catch (error: unknown) {
+    const message = getErrorMessage(error)
+    logIntegration('ml_sync_error', { level: 'error', provider: 'mercadolivre', message: `ml_sync_error` })
+    return NextResponse.json({ error: message }, { status: 500 })
+  }
+}

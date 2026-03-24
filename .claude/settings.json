@@ -1,0 +1,38 @@
+{
+  "project_name": "brandlegacy-members",
+  "model": "claude-sonnet-4-20250514",
+  "max_tokens": 8192,
+  "permissions": {
+    "allow_bash": true,
+    "allow_file_edit": true,
+    "allow_file_create": true,
+    "allow_web_fetch": false,
+    "allowed_tools": [
+      "bash",
+      "editor",
+      "file_create",
+      "file_read"
+    ]
+  },
+  "context": {
+    "include": [
+      "CLAUDE.md",
+      ".claude/AGENT-PROTOCOL.md",
+      ".claude/skills/catx-intent-engine.md",
+      "package.json",
+      "tsconfig.json",
+      "next.config.ts",
+      "vitest.config.ts",
+      "lib/env.ts",
+      "docs/ARCHITECTURE.md"
+    ],
+    "exclude": [
+      "node_modules",
+      ".next",
+      "public/*.jpg",
+      "public/*.png",
+      ".env.local",
+      ".env.docker"
+    ]
+  }
+}

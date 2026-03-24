@@ -1,0 +1,54 @@
+import { redirect } from 'next/navigation'
+import { createClient } from '@/lib/supabase/server'
+import { resolveWorkspace } from '@/lib/resolve-workspace'
+import PerformanceDashboardClient from './PerformanceDashboardClient'
+
+export const metadata = { title: 'Performance — BrandLegacy' }
+
+export default async function PerformancePage() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) redirect('/login')
+
+  const resolvedWs = await resolveWorkspace(user.id)
+  const workspaces = resolvedWs ? [{ id: resolvedWs.id, name: resolvedWs.name }] : []
+
+  if (workspaces.length === 0) {
+    return (
+      <div className="animate-fade-in">
+        <div className="mb-8">
+          <h1 className="text-2xl font-bold text-text-primary">Performance</h1>
+          <p className="text-text-secondary mt-1">Dashboard executivo.</p>
+        </div>
+        <div className="bg-bg-card border border-border rounded-xl p-16 text-center">
+          <p className="text-text-muted">Você ainda não está vinculado a um workspace.</p>
+        </div>
+      </div>
+    )
+  }
+
+  const ws = workspaces[0]
+
+  const now = new Date()
+  const brNow = new Date(now.getTime() - 3 * 60 * 60 * 1000)
+  const currentDay = brNow.getUTCDate()
+  const daysInMonth = new Date(brNow.getUTCFullYear(), brNow.getUTCMonth() + 1, 0).getDate()
+  const currentMonthLabel = brNow.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+  return (
+    <div className="animate-fade-in">
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold text-text-primary">Performance</h1>
+        <p className="text-text-secondary mt-1">
+          Dashboard executivo — {ws.name}
+        </p>
+      </div>
+      <PerformanceDashboardClient
+        workspaceId={ws.id}
+        currentDay={currentDay}
+        daysInMonth={daysInMonth}
+        currentMonthLabel={currentMonthLabel}
+      />
+    </div>
+  )
+}
