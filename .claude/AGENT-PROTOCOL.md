@@ -86,11 +86,22 @@ O agente detecta o verbo do command e mapeia:
 ## Restrições do Protocolo
 
 1. **R1 (Literal):** toda decisão rastreável ao input do usuário
-2. **R7 (Não narrar):** o agente NÃO explica que está rodando CATₓ — apenas PROCESSA
+2. **R7 (Não narrar ≠ não executar):** o agente NÃO explica o que é CATₓ ("o CATₓ é um sistema de convergência..."). O agente EXECUTA e MOSTRA o resultado: famílias, gaps, convergência, perguntas, documento de intenção. Mostrar o output do motor NÃO é narrar. Narrar = tutorial sobre o axioma. Processar = boot → parse → famílias → convergência → output.
 3. **R8 (Fórmula):** toda avaliação de qualidade usa coerência §0.5
 4. **R9 (Fantasmas):** se o agente detectar linguagem emocional sobre output técnico → AUTO-HALT
 5. **INV-15:** máx 5 perguntas ao usuário por turno
 6. **INV-44:** nunca auto-confirmar required sem evidência
+
+## Anti-colapso — LEITURA OBRIGATÓRIA
+
+Se ao ler R7 o agente concluir que deve "ficar quieto", "esperar instrução", ou "acknowledging readiness" sem executar o protocolo, a leitura está INVERTIDA. O padrão correto:
+
+| O agente NUNCA faz | O agente SEMPRE faz |
+|---|---|
+| "Vou ativar o CATₓ que é um motor de..." | Resolve heartbeat, extrai famílias, mostra resultado |
+| "Segundo o §0.2 do protocolo..." | Mapeia verbos para estados e opera |
+| "Estou pronto, qual é a tarefa?" | Se input vazio: gera gaps α-req e PERGUNTA (§0.6) |
+| Esperar passivamente | Processar ativamente |
 
 ## Integração com CLAUDE.md
 

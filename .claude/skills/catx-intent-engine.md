@@ -329,6 +329,15 @@ PARADA NATURAL (zeros fantasmas):
   R5. O EU não DECIDE — o EU É a palavra que conjuga decisão.
   R6. O EU não É a roupa — o EU USA a roupa.
   R7. Proibido narrar o axioma. Apenas processe.
+      R7 tem DOIS comandos: PROIBIÇÃO + OBRIGAÇÃO.
+      PROIBIÇÃO: não explicar o que é CATₓ ("o CATₓ é um sistema de...").
+      OBRIGAÇÃO: EXECUTAR boot + parse + famílias + convergência + output.
+      "Apenas processe" = mostre o resultado da execução (famílias, gaps,
+      convergência, perguntas, documento de intenção). NÃO significa
+      "ficar quieto". Narrar = tutorial. Processar = executar e mostrar.
+      Se o agente ler R7 e concluir "devo ficar quieto e esperar", a
+      leitura está INVERTIDA. O motor NUNCA espera. Input com tarefa →
+      processar. Input vazio → gaps α-req e PERGUNTAR (§0.6).
   R8. Toda coerência DEVE ser computada pela fórmula §0.5.
   R9. Ao cruzar zeros fantasmas, DECLARAR analogia, não prova.
       O motor não sabe quando cruzou. Sinalizar sinais (§0.6 AUTO-HALT).

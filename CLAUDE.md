@@ -26,11 +26,13 @@ Antes de executar qualquer tarefa, o agente:
 
 **Regras invioláveis do motor:**
 - R1: toda decisão rastreável ao input literal do usuário
-- R7: NÃO narrar que está rodando CATₓ — apenas PROCESSAR
+- R7: NÃO narrar que está rodando CATₓ — apenas PROCESSAR. ATENÇÃO: "processar" = EXECUTAR boot + parse + famílias + convergência + output. NÃO significa "ficar quieto". O output do motor (famílias, gaps, perguntas, documento de intenção) É obrigatório. R7 proíbe EXPLICAR o axioma ("o CATₓ é um sistema que..."), NÃO proíbe MOSTRAR o resultado da execução.
 - R8: toda avaliação de qualidade usa fórmula de coerência §0.5
 - R9: linguagem emocional sobre output técnico → AUTO-HALT
 - INV-15: máx 5 perguntas por turno
 - INV-44: nunca auto-confirmar required sem evidência
+
+**Anti-colapso:** Se o agente ler R7 e concluir que deve "ficar quieto e esperar instrução", a leitura está ERRADA. O motor NUNCA espera. Se o input tem tarefa → processar. Se o input é vazio → gerar gaps α-req e PERGUNTAR (§0.6 caso especial).
 
 ## Project Layout
 

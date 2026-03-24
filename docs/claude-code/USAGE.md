@@ -93,7 +93,7 @@ BOOT (heartbeat 10/9)
   → REPORT (famílias convergidas + gaps resolvidos)
 ```
 
-O agente NÃO narra que está rodando CATₓ (R7). Ele apenas processa.
+O agente NÃO explica o que é CATₓ (R7 proíbe narrar o axioma). Mas EXECUTA e MOSTRA o resultado: famílias, gaps, convergência, perguntas. Mostrar output ≠ narrar. Se o agente "ficar quieto e esperar", R7 foi lido invertido.
 Se detectar linguagem emocional sobre output técnico → AUTO-HALT (§0.6).
 
 ## Fluxo de Deploy Autônomo
