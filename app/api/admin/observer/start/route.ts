@@ -1,7 +1,7 @@
 import { logIntegration } from '@/lib/integrations/observability'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { createObserverSession, assertRootOwner } from '@/lib/observer'
+import { createObserverSession, assertRootOwner, type ViewProfile } from '@/lib/observer'
 import { adminSchemas } from '@/lib/api-schemas'
 
 export async function POST(req: NextRequest) {
@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     const session = await createObserverSession({
       rootOwnerUserId: user.id,
       targetWorkspaceId: target_workspace_id,
-      viewProfile: view_profile ?? 'owner',
+      viewProfile: (view_profile ?? 'owner') as ViewProfile,
       reason: reason ?? undefined,
       ip: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? undefined,
       userAgent: req.headers.get('user-agent') ?? undefined,

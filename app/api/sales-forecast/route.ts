@@ -88,12 +88,12 @@ export async function POST(req: NextRequest) {
     pedidos: body.pedidos ?? existingForecast?.pedidos ?? null,
     investimento_midia: body.investimento_midia ?? existingForecast?.investimento_midia ?? null,
     imposto_pct: body.imposto_pct ?? existingForecast?.imposto_pct ?? null,
-    cmv_pct: body.cmv_pct ?? existingForecast?.cmv_pct ?? null,
-    taxas_pct: body.taxas_pct ?? existingForecast?.taxas_pct ?? null,
-    comissao_marketplace_pct: body.comissao_marketplace_pct ?? existingForecast?.comissao_marketplace_pct ?? null,
-    cancelamento_pct: body.cancelamento_pct ?? existingForecast?.cancelamento_pct ?? null,
-    logistica_rs: body.logistica_rs ?? existingForecast?.logistica_rs ?? null,
-    imported_from_midia_plan: body.imported_from_midia_plan ?? existingForecast?.imported_from_midia_plan ?? false,
+    cmv_pct: (body.cmv_pct ?? existingForecast?.cmv_pct ?? null) as number | null,
+    taxas_pct: (body.taxas_pct ?? existingForecast?.taxas_pct ?? null) as number | null,
+    comissao_marketplace_pct: (body.comissao_marketplace_pct ?? existingForecast?.comissao_marketplace_pct ?? null) as number | null,
+    cancelamento_pct: (body.cancelamento_pct ?? existingForecast?.cancelamento_pct ?? null) as number | null,
+    logistica_rs: (body.logistica_rs ?? existingForecast?.logistica_rs ?? null) as number | null,
+    imported_from_midia_plan: (body.imported_from_midia_plan ?? existingForecast?.imported_from_midia_plan ?? false) as boolean | null,
     updated_at: new Date().toISOString(),
   }
 

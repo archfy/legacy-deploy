@@ -75,7 +75,7 @@ export async function POST(req: NextRequest) {
 
     case 'create_rule': {
       if (!body.name || !body.rule_type) return socialErrorResponse(SL_INPUT_002_INVALID_BODY, 400)
-      const { data, error } = await db.createAlertRule(auth.workspaceId, body.name, body.rule_type, body.config ?? {})
+      const { data, error } = await db.createAlertRule(auth.workspaceId, body.name as string, body.rule_type as string, (body.config ?? {}) as Record<string, unknown>)
       if (error) return socialErrorResponse(SL_DATA_002_SAVE_FAILED, 500)
       logSocial('alert_rule_created', { workspace_id: auth.workspaceId, data: { name: body.name, type: body.rule_type } })
       return NextResponse.json({ rule: data })
@@ -83,13 +83,13 @@ export async function POST(req: NextRequest) {
 
     case 'toggle_rule': {
       if (!body.rule_id || body.is_active === undefined) return socialErrorResponse(SL_INPUT_002_INVALID_BODY, 400)
-      await db.toggleAlertRule(body.rule_id, auth.workspaceId, body.is_active)
+      await db.toggleAlertRule(body.rule_id as string, auth.workspaceId, body.is_active as boolean)
       return NextResponse.json({ toggled: true, is_active: body.is_active })
     }
 
     case 'delete_rule': {
       if (!body.rule_id) return socialErrorResponse(SL_INPUT_002_INVALID_BODY, 400)
-      await db.deleteAlertRule(body.rule_id, auth.workspaceId)
+      await db.deleteAlertRule(body.rule_id as string, auth.workspaceId)
       logSocial('alert_rule_deleted', { workspace_id: auth.workspaceId, data: { id: body.rule_id } })
       return NextResponse.json({ deleted: true })
     }
