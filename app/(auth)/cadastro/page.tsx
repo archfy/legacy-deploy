@@ -97,7 +97,7 @@ export default function CadastroPage() {
             type="password"
             required
             autoComplete="new-password"
-            placeholder="Mínimo 6 caracteres"
+            placeholder="Mínimo 8 caracteres"
             className="
               w-full px-4 py-2.5 rounded-lg
               bg-bg-surface border border-border

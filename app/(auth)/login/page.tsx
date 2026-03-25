@@ -96,13 +96,12 @@ export default function LoginPage() {
                 <label htmlFor="password" className="block text-sm font-medium text-text-secondary">
                   Senha
                 </label>
-                <button
-                  type="button"
-                  onClick={() => setMagicMode(true)}
+                <Link
+                  href="/esqueci-senha"
                   className="text-xs text-brand-gold hover:text-brand-gold-light transition-colors"
                 >
                   Esqueci minha senha
-                </button>
+                </Link>
               </div>
               <input
                 id="password"
