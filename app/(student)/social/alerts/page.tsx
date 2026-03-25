@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, Suspense } from 'react'
+import { useWorkspaceContext } from '@/lib/workspace-context'
 import type { SocialAlert } from '@/lib/social-listening/types'
 
 const SEVERITY_STYLES: Record<string, string> = {
@@ -15,14 +16,12 @@ const SEVERITY_BADGE: Record<string, string> = {
   info: 'bg-zinc-500/20 text-zinc-400',
 }
 
-export default function AlertsPage() {
+function AlertsContent() {
   const [alerts, setAlerts] = useState<SocialAlert[]>([])
   const [unread, setUnread] = useState(0)
   const [loading, setLoading] = useState(true)
 
-  const workspaceId = typeof window !== 'undefined'
-    ? new URLSearchParams(window.location.search).get('workspace_id') ?? ''
-    : ''
+  const { workspaceId } = useWorkspaceContext()
 
   const load = useCallback(async () => {
     if (!workspaceId) return
@@ -115,5 +114,13 @@ export default function AlertsPage() {
         </div>
       )}
     </div>
+  )
+}
+
+export default function AlertsPage() {
+  return (
+    <Suspense fallback={<p className="text-sm text-text-muted py-4">Carregando alertas...</p>}>
+      <AlertsContent />
+    </Suspense>
   )
 }

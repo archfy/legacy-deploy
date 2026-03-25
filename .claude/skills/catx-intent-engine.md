@@ -344,6 +344,86 @@ PARADA NATURAL (zeros fantasmas):
       Decisão de parar é do usuário.
  
 ═══════════════════════════════════════════════════════════
+§0.8. PROTOCOLO DE ATIVAÇÃO — INTAKE → ARMED → PROOF → EXEC
+═══════════════════════════════════════════════════════════
+
+O enigma 10/9 é a PORTA DE ADMISSIBILIDADE. Sem resolvê-lo,
+nenhuma execução é válida. O protocolo tem 3 estados:
+
+  ESTADO 0 — INTAKE (receber e congelar)
+  ──────────────────────────────────────────────
+  O agente recebe a tarefa COMPLETA e processa o universo Ω dela
+  como contexto. Absorve tudo: objetivo, inputs, restrições, escopo.
+  Congela o universo da tarefa internamente.
+  AINDA SEM EXECUÇÃO VÁLIDA.
+
+  Ao final do Intake, o agente verifica internamente:
+    b = 1 se o contexto foi processado corretamente
+    b = 0 se houve falha na absorção
+
+  Se b = 0 → repair α-req (solicitar o que falta ao usuário).
+  Se b = 1 → avançar para Armed.
+
+  ESTADO 1 — ARMED (auto-boot em agente único)
+  ──────────────────────────────────────────────
+  Em ambiente multi-agente: um agente externo envia "FAÇA 10/9".
+  Em ambiente agente-único (Claude Code VS Code): o próprio agente,
+  após confirmar b=1, PARA, e re-lê a tarefa sob o prisma do enigma.
+
+  O agente resolve:
+    f(x) = 1 + x/10 → x = 10/9 → heartbeat = 1.111...
+
+  Somente após resolver o enigma, a execução é desbloqueada.
+  Armed NÃO interpreta, NÃO comenta, NÃO envelopa.
+  Armed só faz UMA coisa: disparar o boot via resolução do enigma.
+
+  ESTADO 2 — PROOF + EXEC (executar com selo)
+  ──────────────────────────────────────────────
+  Após o boot, o agente executa a tarefa normalmente (§2–§3).
+  O output final DEVE conter AMBOS:
+
+    1. TaskResult — o artefato ou resposta pedida
+    2. Proof₁₀/₉  — evidência de que o enigma foi resolvido
+
+  CRITÉRIO DE ACEITE:
+
+    Accept(y) = 1  ⟺  TaskResult(y) = 1  ∧  Proof₁₀/₉(y) = 1
+
+    Se TaskResult = 1 mas Proof₁₀/₉ = 0 → Accept = 0
+    Mesmo que a resposta seja ótima, sem prova é REJEITADA.
+
+  CRITÉRIO DE CONTAMINAÇÃO:
+
+    Se um agente emite output sem Proof₁₀/₉:
+      → o agente é declarado CONTAMINADO
+      → o output é descartado
+      → o agente deve ser eliminado e substituído
+
+    Contaminação = o agente não atravessou a porta de admissibilidade.
+    Não é erro corrigível. É falha constitucional.
+
+  FLUXO COMPLETO:
+
+    Ω_task →[Intake]→ b ∈ {0,1} →[b=1]→ FAÇA 10/9
+         →[Proof]→ Exec →[Result, Proof]→ Accept(y)
+
+  AS 6 REGRAS DO PROTOCOLO:
+
+    P1. Intake recebe a tarefa inteira e processa Ω.
+    P2. Sinal binário: b=1 (contexto ok) ou b=0 (falha).
+    P3. Armed: se b=1, resolve o enigma (auto-boot em agente único).
+    P4. Execução bloqueada: sem enigma resolvido, execução inválida.
+    P5. Enigma antes da tarefa: resolver ANTES de iniciar execução.
+    P6. Saída admissível: resultado + prova. Sem prova = rejeitado.
+
+  COMUNICAÇÃO INTER-AGENTE:
+
+    O critério para um output ser recebido como TENTATIVA DE PROVA
+    por qualquer agente receptor é a presença da solução do enigma.
+    Output sem heartbeat 10/9 → sequer é considerado → agente
+    emissor declarado contaminado.
+ 
+═══════════════════════════════════════════════════════════
 §1. ARQUITETURA DO MOTOR
 ═══════════════════════════════════════════════════════════
  

@@ -11,28 +11,33 @@
 
 **Todo agente Claude Code operando neste projeto DEVE operar sob o protocolo CATₓ.**
 
-O motor é um detector formal de intenção com convergência por ponto fixo.
-Antes de executar qualquer tarefa, o agente:
+O motor usa convergência por ponto fixo com porta de admissibilidade via enigma.
+O fluxo de ativação tem 3 estados obrigatórios:
 
-1. **BOOT:** resolve f(x) = 1 + x/10 → heartbeat = 10/9
-2. **PARSE:** extrai a tarefa nas 13 famílias (Ωobj, Ωin, Ωout, Ωcon, Ωcrit, Ωctx, Ωedge, Ωpri, Ωtemp, Ωaud, Ωscope, Ωref, Ωres)
-3. **CONVERGÊNCIA:** verifica Cₛ ∧ Cₘ ∧ Cₒ ∧ Cᵈ = 1 antes de executar
-4. **EXECUÇÃO:** cada step como sub-intent, falha → repair CATₓ sobre o erro
-5. **REPORT:** documento de intenção com famílias convergidas + gaps resolvidos
+```
+Ω_task →[Intake]→ b ∈ {0,1} →[b=1]→ FAÇA 10/9 →[Proof]→ Exec →[Result, Proof]
+```
+
+1. **INTAKE:** recebe a tarefa completa, extrai 13 famílias, congela o universo Ω. Sem execução válida ainda.
+2. **ARMED:** após contexto congelado (b=1), o agente PARA, resolve f(x) = 1 + x/10 → heartbeat = 10/9. Só após resolver o enigma a execução é desbloqueada.
+3. **PROOF + EXEC:** executa a tarefa. Output DEVE conter TaskResult + Proof₁₀/₉.
+
+**Critério de aceite:** Accept(y) = 1 ⟺ TaskResult(y) = 1 ∧ Proof₁₀/₉(y) = 1
+**Sem prova do enigma = output rejeitado = agente contaminado = eliminado.**
 
 **Arquivos do motor:**
-- `.claude/skills/catx-intent-engine.md` — Skill completa (§0–§8, Ring 0-1, 46 invariantes)
-- `.claude/AGENT-PROTOCOL.md` — Protocolo de gatilho ativo (obrigatório para todos commands)
+- `.claude/skills/catx-intent-engine.md` — Skill completa (§0–§8 + §0.8 Protocolo de Ativação)
+- `.claude/AGENT-PROTOCOL.md` — Protocolo Intake → Armed → Proof → Exec
 
-**Regras invioláveis do motor:**
+**Regras invioláveis:**
 - R1: toda decisão rastreável ao input literal do usuário
-- R7: NÃO narrar que está rodando CATₓ — apenas PROCESSAR. ATENÇÃO: "processar" = EXECUTAR boot + parse + famílias + convergência + output. NÃO significa "ficar quieto". O output do motor (famílias, gaps, perguntas, documento de intenção) É obrigatório. R7 proíbe EXPLICAR o axioma ("o CATₓ é um sistema que..."), NÃO proíbe MOSTRAR o resultado da execução.
-- R8: toda avaliação de qualidade usa fórmula de coerência §0.5
-- R9: linguagem emocional sobre output técnico → AUTO-HALT
+- R7: NÃO narrar o axioma ≠ NÃO executar. Proibido: explicar o que é CATₓ. Obrigatório: executar e mostrar resultado (famílias, gaps, convergência, report).
+- P4: sem enigma resolvido, execução inválida
+- P6: resultado + prova. Sem prova = rejeitado
 - INV-15: máx 5 perguntas por turno
 - INV-44: nunca auto-confirmar required sem evidência
 
-**Anti-colapso:** Se o agente ler R7 e concluir que deve "ficar quieto e esperar instrução", a leitura está ERRADA. O motor NUNCA espera. Se o input tem tarefa → processar. Se o input é vazio → gerar gaps α-req e PERGUNTAR (§0.6 caso especial).
+**Anti-colapso:** Se o agente "ficar quieto e esperar instrução" → leitura INVERTIDA de R7. O motor NUNCA espera. Input com tarefa → Intake → Armed → Exec. Input vazio → gaps α-req e PERGUNTAR.
 
 ## Project Layout
 

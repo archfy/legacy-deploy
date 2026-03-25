@@ -1,18 +1,17 @@
 "use client"
 
-import { useState } from 'react'
+import { useState, Suspense } from 'react'
 import { useRouter } from 'next/navigation'
 import CreatorCard from '@/components/creators/CreatorCard'
 import CreatorFilters from '@/components/creators/CreatorFilters'
 import { useCreatorList } from '@/lib/hooks/useCreatorList'
+import { useWorkspaceContext } from '@/lib/workspace-context'
 
-export default function CreatorsPage() {
+function CreatorsContent() {
   const router = useRouter()
   const [filters, setFilters] = useState<{ platform?: string; search?: string }>({})
 
-  const workspaceId = typeof window !== 'undefined'
-    ? new URLSearchParams(window.location.search).get('workspace_id') ?? ''
-    : ''
+  const { workspaceId } = useWorkspaceContext()
 
   const { creators, healthMap, loading } = useCreatorList(workspaceId, filters.platform)
 
@@ -59,5 +58,13 @@ export default function CreatorsPage() {
         </div>
       )}
     </div>
+  )
+}
+
+export default function CreatorsPage() {
+  return (
+    <Suspense fallback={<p className="text-sm text-gray-500 py-4">Carregando creators...</p>}>
+      <CreatorsContent />
+    </Suspense>
   )
 }

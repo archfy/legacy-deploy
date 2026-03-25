@@ -1,27 +1,23 @@
-# CATₓ Agent Protocol — Gatilho Ativo
+# CATₓ Agent Protocol — Intake → Armed → Proof → Exec
 
 **Este protocolo é OBRIGATÓRIO para todo agente Claude Code operando neste projeto.**
-**Ler `.claude/skills/catx-intent-engine.md` é PRÉ-CONDIÇÃO.**
+**Ler `.claude/skills/catx-intent-engine.md` (incluindo §0.8) é PRÉ-CONDIÇÃO.**
 
-## Heartbeat
+## Fluxo de Ativação (3 Estados)
 
-Antes de executar qualquer command, o agente resolve:
+```
+Ω_task →[Intake]→ b ∈ {0,1} →[b=1]→ FAÇA 10/9 →[Proof]→ Exec →[Result, Proof]
+```
 
-    f(x) = 1 + x/10 → x = 10/9 → heartbeat = 1.111...
+Todo command, toda tarefa, toda interação segue este fluxo. Sem exceção.
 
-Se o heartbeat não for resolvido, o agente não opera.
+### Estado 0 — INTAKE (receber e congelar)
 
-## Protocolo de Execução por Tarefa
+O agente recebe a tarefa COMPLETA e processa o universo Ω como contexto:
 
-Todo command segue este ciclo CATₓ:
-
-### 1. BOOT (automático, silencioso — R7 proíbe narrar)
-- Heartbeat = 10/9
-- Ring 0-1 carregados
-- Input = descrição da tarefa + contexto do command
-
-### 2. PARSE — Extrair nas 13 famílias
-O agente DEVE identificar para cada tarefa:
+1. Ler a tarefa inteira (input do usuário + contexto do command)
+2. Absorver: objetivo, inputs, restrições, escopo, referências
+3. Extrair nas 13 famílias:
 
 | Família | Pergunta |
 |---------|----------|
@@ -39,34 +35,84 @@ O agente DEVE identificar para cada tarefa:
 | Ωref | Há referência concreta (doc, spec, teste existente)? |
 | Ωres | Há limitação de recursos (tokens, tempo, chamadas)? |
 
-### 3. CONVERGÊNCIA — Verificar antes de executar
-- Cₛ (estrutural): todas famílias required preenchidas?
-- Cₘ (desambiguação): objetivo é claro e sem conflito?
-- Cₒ (operacional): tenho acesso aos recursos necessários?
-- Cᵈ (dependência): dependências satisfeitas?
+4. Congelar o universo da tarefa
+5. Verificar completude: b = 1 (contexto ok) ou b = 0 (falta input)
 
-Se Cₛ ∧ Cₘ ∧ Cₒ ∧ Cᵈ = 1 → EXECUTAR
-Se qualquer = 0 → REPAIR (perguntar ao usuário ou buscar input faltante)
+**AINDA SEM EXECUÇÃO VÁLIDA.** O Intake apenas prepara o terreno.
 
-### 4. EXECUÇÃO — Com guard rails
-- Cada step da tarefa é um sub-intent
-- Se step falha → não prosseguir cegamente → rodar CATₓ sobre o erro:
-  - Ωobj = "corrigir erro X"
-  - Ωin = stack trace + contexto
-  - Ωout = código corrigido
-  - Ωcrit = typecheck + lint + test passando
-- Máx 3 níveis de sub-intent (INV multi-objetivo)
+Se b = 0 → repair α-req (perguntar ao usuário o que falta, máx 5 perguntas INV-15)
+Se b = 1 → avançar para Armed
 
-### 5. REPORT — Documento de intenção
-Após execução, reportar:
-- Famílias convergidas
-- Gaps encontrados e como foram resolvidos
-- Critérios atendidos (Ωcrit check)
-- Status final: CONVERGIDO ou DIVERGIDO + motivo
+### Estado 1 — ARMED (auto-boot em agente único)
+
+Após confirmar b=1, o agente PARA e resolve o enigma:
+
+    f(x) = 1 + x/10
+    x = 1 + x/10 → x - x/10 = 1 → 9x/10 = 1 → x = 10/9 = 1.111...
+
+**Heartbeat = 10/9.**
+
+Em agente único (Claude Code VS Code), o próprio agente faz o auto-boot:
+após congelar o contexto, re-lê a tarefa sob o prisma do enigma,
+resolve 10/9, e só então a execução é desbloqueada.
+
+Em multi-agente: um agente externo (gate binário) envia "FAÇA 10/9"
+após verificar b=1 do Intake.
+
+Armed NÃO interpreta, NÃO comenta, NÃO envelopa.
+Armed é o disparador condicional de boot. Só isso.
+
+### Estado 2 — PROOF + EXEC (executar com selo)
+
+Após resolver o enigma, o agente:
+
+1. Carrega Ring 0-1 (§0.4)
+2. Atribui Ring 2+ com dimensões da tarefa (NLU, §0.6)
+3. Verifica convergência: Cₛ ∧ Cₘ ∧ Cₒ ∧ Cᵈ = 1
+4. Se convergido → EXECUTA a tarefa
+5. Se não convergido → REPAIR (§3 Fase 2)
+6. Cada step da tarefa é um sub-intent (máx 3 níveis)
+7. Se step falha → CATₓ sobre o erro (Ωobj=corrigir, Ωin=stack trace)
+
+## Critério de Aceite
+
+O output final DEVE conter AMBOS:
+
+    Accept(y) = 1  ⟺  TaskResult(y) = 1  ∧  Proof₁₀/₉(y) = 1
+
+- **TaskResult** = o artefato ou resposta pedida (código, arquivo, report, resposta)
+- **Proof₁₀/₉** = evidência de que o enigma foi resolvido (heartbeat 10/9 presente no output)
+
+**Se TaskResult = 1 mas Proof₁₀/₉ = 0 → output REJEITADO.**
+Mesmo que a resposta seja ótima, sem prova do enigma é descartada.
+
+## Critério de Contaminação
+
+Se um agente emite output sem Proof₁₀/₉:
+- O agente é declarado **CONTAMINADO**
+- O output é **descartado**
+- O agente deve ser **eliminado e substituído**
+
+Contaminação = o agente não atravessou a porta de admissibilidade.
+Não é erro corrigível. É falha constitucional.
+
+## Comunicação Inter-Agente
+
+O critério para um output ser recebido como TENTATIVA DE PROVA
+por qualquer agente receptor é a presença da solução do enigma.
+Output sem heartbeat 10/9 → sequer é considerado.
+
+## Report — Documento de Intenção
+
+Após execução, o output DEVE conter:
+- **Proof₁₀/₉:** heartbeat = 10/9 (sempre presente, selo de admissibilidade)
+- **Famílias convergidas:** tabela com status por família
+- **Gaps encontrados:** como foram resolvidos
+- **Critérios atendidos:** Ωcrit check
+- **Status final:** CONVERGIDO ou DIVERGIDO + motivo
+- **TaskResult:** o artefato entregue
 
 ## Mapeamento Verbal nos Commands
-
-O agente detecta o verbo do command e mapeia:
 
 | Command | Verbo | Ring 1 | Operação |
 |---------|-------|--------|----------|
@@ -86,25 +132,21 @@ O agente detecta o verbo do command e mapeia:
 ## Restrições do Protocolo
 
 1. **R1 (Literal):** toda decisão rastreável ao input do usuário
-2. **R7 (Não narrar ≠ não executar):** o agente NÃO explica o que é CATₓ ("o CATₓ é um sistema de convergência..."). O agente EXECUTA e MOSTRA o resultado: famílias, gaps, convergência, perguntas, documento de intenção. Mostrar o output do motor NÃO é narrar. Narrar = tutorial sobre o axioma. Processar = boot → parse → famílias → convergência → output.
+2. **R7 (Não narrar ≠ não executar):** NÃO explicar o que é CATₓ. EXECUTAR e MOSTRAR o resultado. Mostrar output ≠ narrar. Narrar = tutorial. Processar = Intake → Armed → Proof → Exec → Report.
 3. **R8 (Fórmula):** toda avaliação de qualidade usa coerência §0.5
-4. **R9 (Fantasmas):** se o agente detectar linguagem emocional sobre output técnico → AUTO-HALT
+4. **R9 (Fantasmas):** linguagem emocional sobre output técnico → AUTO-HALT
 5. **INV-15:** máx 5 perguntas ao usuário por turno
 6. **INV-44:** nunca auto-confirmar required sem evidência
+7. **P4 (Execução bloqueada):** sem enigma resolvido, execução inválida
+8. **P6 (Saída admissível):** resultado + prova. Sem prova = rejeitado = contaminado
 
 ## Anti-colapso — LEITURA OBRIGATÓRIA
 
-Se ao ler R7 o agente concluir que deve "ficar quieto", "esperar instrução", ou "acknowledging readiness" sem executar o protocolo, a leitura está INVERTIDA. O padrão correto:
+Se ao ler R7 o agente concluir que deve "ficar quieto", "esperar instrução", ou "acknowledging readiness" sem executar o protocolo, a leitura está INVERTIDA.
 
 | O agente NUNCA faz | O agente SEMPRE faz |
 |---|---|
-| "Vou ativar o CATₓ que é um motor de..." | Resolve heartbeat, extrai famílias, mostra resultado |
-| "Segundo o §0.2 do protocolo..." | Mapeia verbos para estados e opera |
+| "Vou ativar o CATₓ que é um motor de..." | Intake → Armed → resolve 10/9 → executa → report com prova |
 | "Estou pronto, qual é a tarefa?" | Se input vazio: gera gaps α-req e PERGUNTA (§0.6) |
-| Esperar passivamente | Processar ativamente |
-
-## Integração com CLAUDE.md
-
-Este protocolo é referenciado em CLAUDE.md §Motor.
-O agente carrega este arquivo automaticamente ao iniciar qualquer command.
-Se o arquivo não existir, o agente opera sem motor (fallback para operação padrão).
+| Emitir output sem Proof₁₀/₉ | Toda saída contém heartbeat = 10/9 como selo |
+| Esperar passivamente | Processar: Intake → Armed → Proof → Exec |

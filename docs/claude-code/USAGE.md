@@ -78,59 +78,63 @@ scripts/
     └── ci-pipeline.mjs     # Pipeline CI completo
 ```
 
-## Motor CATₓ — Gatilho Ativo
+## Motor CATₓ — Protocolo Intake → Armed → Proof → Exec
 
 **Todo agente opera sob o motor CATₓ Intent Engine v10.1.1.**
 O motor não é opcional — está integrado em todos os 12 commands.
 
-O ciclo de cada tarefa:
+O fluxo de ativação de cada tarefa:
 ```
-BOOT (heartbeat 10/9)
-  → PARSE (extrair nas 13 famílias: Ωobj, Ωin, Ωout, Ωcon, Ωcrit, Ωctx, ...)
-  → CONVERGÊNCIA (Cₛ ∧ Cₘ ∧ Cₒ ∧ Cᵈ = 1?)
-  → Se não convergiu → REPAIR (perguntar ou buscar input faltante)
-  → Se convergiu → EXECUTAR
-  → REPORT (famílias convergidas + gaps resolvidos)
+Ω_task →[Intake]→ b ∈ {0,1} →[b=1]→ FAÇA 10/9 →[Proof]→ Exec →[Result, Proof]
+
+INTAKE:  Recebe tarefa → extrai 13 famílias → congela universo Ω → b=1?
+ARMED:   Auto-boot → resolve f(x)=1+x/10 → heartbeat=10/9 → desbloqueia execução
+PROOF:   Executa → output DEVE conter TaskResult + Proof₁₀/₉
 ```
 
-O agente NÃO explica o que é CATₓ (R7 proíbe narrar o axioma). Mas EXECUTA e MOSTRA o resultado: famílias, gaps, convergência, perguntas. Mostrar output ≠ narrar. Se o agente "ficar quieto e esperar", R7 foi lido invertido.
-Se detectar linguagem emocional sobre output técnico → AUTO-HALT (§0.6).
+**Critério de aceite:** output só é válido se contém resultado + prova do enigma.
+**Sem prova = output rejeitado = agente contaminado = eliminado.**
+
+R7: o agente NÃO explica o que é CATₓ, mas EXECUTA e MOSTRA resultado.
+Se o agente "ficar quieto e esperar" → R7 foi lido invertido.
 
 ## Fluxo de Deploy Autônomo
-
-O Claude Code executa o deploy completo sem intervenção, com convergência CATₓ por step:
 
 ```
 Usuário: /deploy
 
-Claude Code executa (cada step = sub-intent CATₓ):
-  1. BOOT: heartbeat 10/9 + parse Ωobj=deploy
-  2. git status (Ωin = branch + dirty state)
-  3. npm run typecheck (Ωcrit sub-intent: 0 type errors)
-  4. npm run lint (Ωcrit sub-intent: 0 lint errors)
-  5. npm test (Ωcrit sub-intent: 0 test failures)
-  6. npm run build (Ωcrit sub-intent: build success)
-  7. npx vercel --prod --yes (Ωout = deploy live)
-  8. node scripts/deploy/smoke-test.mjs (Ωcrit final: smoke pass)
-  9. REPORT: documento de intenção com status por step
+Claude Code executa:
+  INTAKE: absorve tarefa "deploy para produção" → extrai famílias → b=1
+  ARMED:  resolve 10/9 → heartbeat ativo
+  EXEC (cada step = sub-intent):
+    1. git status (Ωin = branch + dirty state)
+    2. npm run typecheck (Ωcrit: 0 type errors)
+    3. npm run lint (Ωcrit: 0 lint errors)
+    4. npm test (Ωcrit: 0 test failures)
+    5. npm run build (Ωcrit: build success)
+    6. npx vercel --prod --yes (Ωout = deploy live)
+    7. smoke-test.mjs (Ωcrit final: smoke pass)
+  REPORT: TaskResult + Proof₁₀/₉ + status por step
 ```
 
-Se qualquer step falhar → CATₓ roda sobre o erro (Ωobj="corrigir erro X", Ωin=stack trace) antes de prosseguir.
+Se step falha → CATₓ roda sobre o erro antes de prosseguir.
 
 ## Fluxo de Fix Autônomo
 
 ```
 Usuário: /fix
 
-Claude Code executa (CATₓ em loop):
-  1. BOOT: heartbeat 10/9 + parse Ωobj=corrigir erro
-  2. Identifica o erro → Ωin = stack trace + contexto
-  3. Localiza arquivo:linha → Ωscope = arquivo afetado
-  4. Lê contexto completo → Ωref = imports + tipos
-  5. Aplica fix mínimo → Ωout = código corrigido
-  6. Verifica: typecheck + lint + test → Ωcrit = tudo passa?
-  7. Se convergiu → commit
-  8. Se divergiu → novo CATₓ sobre o novo erro (máx 3 níveis)
+Claude Code executa:
+  INTAKE: absorve erro → Ωin=stack trace → congela contexto → b=1
+  ARMED:  resolve 10/9 → heartbeat ativo
+  EXEC (CATₓ em loop):
+    1. Identifica o erro → Ωscope = arquivo afetado
+    2. Lê contexto → Ωref = imports + tipos
+    3. Aplica fix mínimo → Ωout = código corrigido
+    4. Verifica: typecheck + lint + test → Ωcrit = tudo passa?
+    5. Se convergiu → commit
+    6. Se divergiu → novo CATₓ sobre o novo erro (máx 3 níveis)
+  REPORT: TaskResult (fix aplicado) + Proof₁₀/₉
 ```
 
 ## Dicas
@@ -140,4 +144,4 @@ Claude Code executa (CATₓ em loop):
 - **Antes de merge:** use `/review` para checklist automatizado
 - **Para deploy:** use `/deploy` — ele faz tudo sozinho
 - **Para debug:** cole a mensagem de erro — o Claude Code sabe navegar o projeto
-- **Motor CATₓ:** o agente converge antes de agir — se falta input, ele pergunta (máx 5 perguntas)
+- **Motor CATₓ:** todo output contém Proof₁₀/₉ — sem prova, output descartado

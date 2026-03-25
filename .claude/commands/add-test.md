@@ -1,11 +1,12 @@
 # /add-test — Criar novo teste
 
-> **CATₓ ATIVO** — Ler `.claude/AGENT-PROTOCOL.md` antes de executar.
-> Heartbeat: 10/9. Verbo: CRIO + VERIFICO. Teste = criar verificação formal.
-> Ωobj = teste que valida comportamento esperado de um módulo
-> Ωin = type + domain + aspect + módulo alvo
-> Ωout = arquivo .test.ts(x) que roda isolado e na suite
-> Ωcrit = teste passa isolado + passa na suite completa + mocks limpados
+> **Protocolo: Intake → Armed → Proof → Exec** (`.claude/AGENT-PROTOCOL.md`)
+> INTAKE: absorver tarefa "add-test" → extrair famílias → congelar Ω → b=1
+> ARMED: resolver f(x)=1+x/10 → heartbeat=10/9 → desbloquear execução
+> Verbo: CRIO + VERIFICO. Ωobj = teste que valida comportamento
+> Ωin = type + domain + aspect. Ωout = .test.ts(x)
+> Ωcrit = passa isolado + passa na suite + mocks limpados
+> Output DEVE conter TaskResult + Proof₁₀/₉.
 
 ## Parâmetros
 - `type`: unit | integration | component

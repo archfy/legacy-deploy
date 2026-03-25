@@ -3,7 +3,6 @@
 
 
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react'
-import { useSearchParams } from 'next/navigation'
 import type { Json } from '@/lib/types/database'
 import {
   MONTHS, MONTH_LABELS, METRIC_DEFS, SECTIONS, KEY_METRICS,
@@ -65,16 +64,15 @@ interface Props {
   }>
   isAdmin?: boolean
   initialMetadata?: Record<string, Json>
+  initialTab?: 'midia_plan' | 'sales_forecast'
 }
 
 // ============================================================
 // Component
 // ============================================================
 
-export default function PlannerClient({ planId, workspaceId, year, initialMetrics, isAdmin, initialMetadata }: Props) {
-  const searchParams = useSearchParams()
-  const initialTab = searchParams.get('tab') === 'sales_forecast' ? 'sales_forecast' : 'midia_plan'
-  const [topTab, setTopTab] = useState<TopTab>(initialTab)
+export default function PlannerClient({ planId, workspaceId, year, initialMetrics, isAdmin, initialMetadata, initialTab }: Props) {
+  const [topTab, setTopTab] = useState<TopTab>(initialTab ?? 'midia_plan')
   const [cells, setCells] = useState<Record<string, Record<number, CellData>>>(() => {
     const map: Record<string, Record<number, CellData>> = {}
     for (const m of initialMetrics) {

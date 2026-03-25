@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import CreatorHealthBadge from '@/components/creators/CreatorHealthBadge'
 import { useRankedCreators } from '@/lib/hooks/useRankedCreators'
+import { useWorkspaceContext } from '@/lib/workspace-context'
 
 const TIER_FILTER_OPTIONS = [
   { value: '', label: 'Todos' },
@@ -14,13 +15,11 @@ const TIER_FILTER_OPTIONS = [
   { value: 'poor', label: 'Baixo' },
 ]
 
-export default function SuperCreatorsPage() {
+function SuperCreatorsContent() {
   const router = useRouter()
   const [tierFilter, setTierFilter] = useState('')
 
-  const workspaceId = typeof window !== 'undefined'
-    ? new URLSearchParams(window.location.search).get('workspace_id') ?? ''
-    : ''
+  const { workspaceId } = useWorkspaceContext()
 
   const { ranked, loading } = useRankedCreators(workspaceId)
 
@@ -121,4 +120,8 @@ export default function SuperCreatorsPage() {
       )}
     </div>
   )
+}
+
+export default function SuperCreatorsPage() {
+  return <SuperCreatorsContent />
 }

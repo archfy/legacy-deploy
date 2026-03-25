@@ -1,12 +1,12 @@
 # /fix — Diagnosticar e corrigir erros
 
-> **CATₓ ATIVO** — Ler `.claude/AGENT-PROTOCOL.md` antes de executar.
-> Heartbeat: 10/9. Verbo: PROCESSO + DECIDO. Diagnosticar = parse, corrigir = decidir.
-> Ωobj = identificar e corrigir erro
-> Ωin = mensagem de erro + stack trace + contexto
-> Ωout = código corrigido
+> **Protocolo: Intake → Armed → Proof → Exec** (`.claude/AGENT-PROTOCOL.md`)
+> INTAKE: absorver erro → extrair famílias → congelar contexto → b=1
+> ARMED: resolver f(x)=1+x/10 → heartbeat=10/9 → desbloquear execução
+> Verbo: PROCESSO + DECIDO. Ωobj = identificar e corrigir erro
+> Ωin = mensagem de erro + stack trace. Ωout = código corrigido
 > Ωcrit = typecheck + lint + test passando
-> Loop: se fix falhar → novo CATₓ sobre o novo erro. Máx 3 níveis de sub-intent.
+> Loop: máx 3 níveis. Output DEVE conter TaskResult + Proof₁₀/₉.
 
 Sequência de diagnóstico quando algo quebra.
 

@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { SYNCABLE_STATUSES } from '@/lib/integrations/status-model'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
@@ -199,18 +200,20 @@ export default async function MetricasPage({
           {accountNames && ` · ${accountNames}`}
         </p>
       </div>
-      <MetricsClient
-        workspaceId={ws.id}
-        isMetaConnected={isMetaConnected}
-        isGoogleConnected={isGoogleConnected}
-        isYampiConnected={isYampiConnected}
-        hasGa4={hasGa4}
-        metaMetrics={normalizedMetaMetrics}
-        googleMetrics={normalizedGoogleMetrics}
-        yampiMetrics={normalizedYampiMetrics}
-        yampiOrders={normalizedYampiOrders}
-        initialTab={(tab as 'meta' | 'google' | 'yampi' | 'influenciadores') || undefined}
-      />
+      <Suspense fallback={<p className="text-sm text-text-muted py-4">Carregando métricas...</p>}>
+        <MetricsClient
+          workspaceId={ws.id}
+          isMetaConnected={isMetaConnected}
+          isGoogleConnected={isGoogleConnected}
+          isYampiConnected={isYampiConnected}
+          hasGa4={hasGa4}
+          metaMetrics={normalizedMetaMetrics}
+          googleMetrics={normalizedGoogleMetrics}
+          yampiMetrics={normalizedYampiMetrics}
+          yampiOrders={normalizedYampiOrders}
+          initialTab={(tab as 'meta' | 'google' | 'yampi' | 'influenciadores') || undefined}
+        />
+      </Suspense>
     </div>
   )
 }

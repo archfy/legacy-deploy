@@ -1,10 +1,11 @@
 # /deploy — Deploy autônomo para produção
 
-> **CATₓ ATIVO** — Ler `.claude/AGENT-PROTOCOL.md` antes de executar.
-> Heartbeat: 10/9. Verbo: FAÇO + DELEGO. Convergir antes de cada step.
-> Ωobj = deploy completo para produção
+> **Protocolo: Intake → Armed → Proof → Exec** (`.claude/AGENT-PROTOCOL.md`)
+> INTAKE: absorver tarefa "deploy" → extrair famílias → congelar Ω → b=1
+> ARMED: resolver f(x)=1+x/10 → heartbeat=10/9 → desbloquear execução
+> Verbo: FAÇO + DELEGO. Ωobj = deploy completo para produção
 > Ωcrit = build success + tests green + smoke pass
-> Se step falha → rodar CATₓ sobre o erro antes de prosseguir.
+> Se step falha → CATₓ sobre o erro. Output DEVE conter TaskResult + Proof₁₀/₉.
 
 Executar o pipeline completo de deploy. Seguir EXATAMENTE esta sequência:
 

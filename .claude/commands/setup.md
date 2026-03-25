@@ -1,12 +1,12 @@
 # /setup — Setup completo do ambiente local
 
-> **CATₓ ATIVO** — Ler `.claude/AGENT-PROTOCOL.md` antes de executar.
-> Heartbeat: 10/9. Verbo: CRIO + PLANEJO. Setup = criar ambiente, planejar sequência.
-> Ωobj = ambiente local funcional (app rodando + DB acessível + testes passando)
+> **Protocolo: Intake → Armed → Proof → Exec** (`.claude/AGENT-PROTOCOL.md`)
+> INTAKE: absorver tarefa "setup" → extrair famílias → congelar Ω → b=1
+> ARMED: resolver f(x)=1+x/10 → heartbeat=10/9 → desbloquear execução
+> Verbo: CRIO + PLANEJO. Ωobj = ambiente local funcional
 > Ωin = máquina limpa + Docker + Node 20+
-> Ωout = .env.local gerado + containers up + app respondendo em localhost:3000
-> Ωcrit = curl localhost:3000 retorna 200 + npm test passa
-> Cada step = sub-intent. Se step falha → repair CATₓ antes de prosseguir.
+> Ωout = .env.local + containers up + localhost:3000 respondendo
+> Ωcrit = curl 200 + npm test passa. Output DEVE conter TaskResult + Proof₁₀/₉.
 
 Configurar o projeto do zero em uma máquina nova.
 

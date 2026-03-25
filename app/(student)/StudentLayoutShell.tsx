@@ -233,8 +233,14 @@ export default function StudentLayoutShell({
           <Divider />
           <SectionLabel>Studio</SectionLabel>
           <div className="px-2 space-y-0.5">
-            <SoonItem label="Creator Finder" tooltip={"Encontre creators alinhados com sua\nmarca e histórico de conversão.\nEm breve."} />
-            <SoonItem label="Social Listening" tooltip={"Capture e organize UGC de influencers\nautomaticamente. Galeria, filtros, pastas\ne análise por agente. Em breve."} />
+            <SidebarItem href="/creators" icon={<IcoStar />} label="Creator Finder" active={isActive('/creators')} onClick={nav} />
+            {canSee('/social') && (
+              <>
+                <SidebarItem href="/social/watchlists" icon={<IcoSearch />} label="Watchlists" active={isActive('/social/watchlists')} onClick={nav} />
+                <SidebarItem href="/social/mentions" icon={<IcoEye />} label="Mentions" active={isActive('/social/mentions')} onClick={nav} />
+                <SidebarItem href="/social/alerts" icon={<IcoTrendingUp />} label="Alerts" active={isActive('/social/alerts')} onClick={nav} />
+              </>
+            )}
             <SoonItem label="Creative Lab" tooltip={"Esteira completa de criativos: UGC →\nedição → gerador IA → publicação Meta.\nEm breve."} />
           </div>
 

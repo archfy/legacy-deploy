@@ -1,12 +1,12 @@
 # /review — Code review automatizado
 
-> **CATₓ ATIVO** — Ler `.claude/AGENT-PROTOCOL.md` antes de executar.
-> Heartbeat: 10/9. Verbo: AVALIO + COMPARO. Review = avaliar coerência do diff.
-> Ωobj = avaliar qualidade do código alterado
-> Ωin = diff (git diff --cached ou HEAD~1)
-> Ωout = report PASS/WARN/FAIL por arquivo
-> Ωcrit = zero FAIL para merge, coerência §0.5 entre componentes
-> Ωcon = regras do projeto (CLAUDE.md Critical Rules)
+> **Protocolo: Intake → Armed → Proof → Exec** (`.claude/AGENT-PROTOCOL.md`)
+> INTAKE: absorver diff → extrair famílias → congelar Ω → b=1
+> ARMED: resolver f(x)=1+x/10 → heartbeat=10/9 → desbloquear execução
+> Verbo: AVALIO + COMPARO. Ωobj = avaliar qualidade do código
+> Ωin = diff. Ωout = report PASS/WARN/FAIL
+> Ωcrit = zero FAIL para merge. Ωcon = CLAUDE.md Critical Rules
+> Output DEVE conter TaskResult + Proof₁₀/₉.
 
 Analisar diff atual ou arquivo específico com checklist de qualidade.
 

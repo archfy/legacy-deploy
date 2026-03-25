@@ -81,13 +81,15 @@ const serverSchema = z.object({
 export type Env = z.infer<typeof serverSchema>
 
 function validateEnv(): Env {
-  // Skip validation during Next.js build phase, CI, and tests (placeholder values won't pass)
+  // Skip validation during Next.js build phase, CI, tests, and client-side
+  // (server-only vars like SUPABASE_SERVICE_ROLE_KEY are never available in the browser)
   const isBuild = process.env.NEXT_PHASE === 'phase-production-build'
   const isCI = process.env.CI === 'true'
   const isTest = process.env.NODE_ENV === 'test'
+  const isClient = typeof window !== 'undefined'
 
-  if (isBuild || isCI || isTest) {
-    // Return raw env without validation — build doesn't make runtime calls
+  if (isBuild || isCI || isTest || isClient) {
+    // Return raw env without validation — build/client doesn't have all vars
     return process.env as unknown as Env
   }
 

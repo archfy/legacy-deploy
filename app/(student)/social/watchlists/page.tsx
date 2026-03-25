@@ -2,7 +2,8 @@
 
 import WatchlistScanControls from '@/components/social/WatchlistScanControls'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
+import { useWorkspaceContext } from '@/lib/workspace-context'
 
 type Watchlist = {
   id: string; name: string; description: string; status: string
@@ -11,16 +12,13 @@ type Watchlist = {
   creators: Array<{ id: string; creator_username: string }>
 }
 
-export default function WatchlistsPage() {
+function WatchlistsContent() {
   const [watchlists, setWatchlists] = useState<Watchlist[]>([])
   const [loading, setLoading] = useState(true)
   const [newName, setNewName] = useState('')
   const [creating, setCreating] = useState(false)
 
-
-  const workspaceId = typeof window !== 'undefined'
-    ? new URLSearchParams(window.location.search).get('workspace_id') ?? ''
-    : ''
+  const { workspaceId } = useWorkspaceContext()
 
   useEffect(() => {
     if (!workspaceId) return
@@ -129,5 +127,13 @@ export default function WatchlistsPage() {
         </div>
       )}
     </div>
+  )
+}
+
+export default function WatchlistsPage() {
+  return (
+    <Suspense fallback={<p className="text-sm text-text-muted py-4">Carregando watchlists...</p>}>
+      <WatchlistsContent />
+    </Suspense>
   )
 }

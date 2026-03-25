@@ -1,9 +1,11 @@
 # /status — Health check rápido do projeto
 
-> **CATₓ ATIVO** — Ler `.claude/AGENT-PROTOCOL.md` antes de executar.
-> Heartbeat: 10/9. Verbo: VERIFICO. Status = snapshot de convergência do sistema.
-> Ωobj = visão rápida da saúde do projeto
+> **Protocolo: Intake → Armed → Proof → Exec** (`.claude/AGENT-PROTOCOL.md`)
+> INTAKE: absorver tarefa "status" → congelar Ω → b=1
+> ARMED: resolver f(x)=1+x/10 → heartbeat=10/9 → desbloquear execução
+> Verbo: VERIFICO. Ωobj = visão rápida da saúde do projeto
 > Ωcrit = cada check retorna estado observável (✓/✗/○)
+> Output DEVE conter TaskResult + Proof₁₀/₉.
 
 Verificação rápida sem build completo.
 

@@ -1,10 +1,12 @@
 "use client"
 
+import { Suspense } from 'react'
 import { useParams } from 'next/navigation'
 import Image from 'next/image'
 import CreatorHealthBadge from '@/components/creators/CreatorHealthBadge'
 import CreatorMediaKitPanel from '@/components/creators/CreatorMediaKitPanel'
 import { useCreatorDetail } from '@/lib/hooks/useCreatorDetail'
+import { useWorkspaceContext } from '@/lib/workspace-context'
 
 function formatNumber(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`
@@ -12,13 +14,11 @@ function formatNumber(n: number): string {
   return String(n)
 }
 
-export default function CreatorDetailPage() {
+function CreatorDetailContent() {
   const params = useParams()
   const creatorId = params.id as string
 
-  const workspaceId = typeof window !== 'undefined'
-    ? new URLSearchParams(window.location.search).get('workspace_id') ?? ''
-    : ''
+  const { workspaceId } = useWorkspaceContext()
 
   const {
     creator, health, mediaKit, loading,
@@ -103,5 +103,13 @@ export default function CreatorDetailPage() {
         <CreatorMediaKitPanel kit={mediaKit} onGenerate={generateKit} generating={generating} />
       </div>
     </div>
+  )
+}
+
+export default function CreatorDetailPage() {
+  return (
+    <Suspense fallback={<p className="text-sm text-gray-500 py-4">Carregando...</p>}>
+      <CreatorDetailContent />
+    </Suspense>
   )
 }

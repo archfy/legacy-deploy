@@ -1,10 +1,11 @@
 # /test — Rodar suite de testes
 
-> **CATₓ ATIVO** — Ler `.claude/AGENT-PROTOCOL.md` antes de executar.
-> Heartbeat: 10/9. Verbo: VERIFICO. Testes = verificação de convergência.
-> Ωobj = validar que o sistema converge (todos testes passam)
+> **Protocolo: Intake → Armed → Proof → Exec** (`.claude/AGENT-PROTOCOL.md`)
+> INTAKE: absorver tarefa "test" → extrair famílias → congelar Ω → b=1
+> ARMED: resolver f(x)=1+x/10 → heartbeat=10/9 → desbloquear execução
+> Verbo: VERIFICO. Ωobj = validar que o sistema converge (todos testes passam)
 > Ωcrit = 0 failures, 0 errors
-> Cada teste falhando = gap detectado → repair CATₓ com stack trace como Ωin.
+> Cada falha = gap → repair. Output DEVE conter TaskResult + Proof₁₀/₉.
 
 Executar testes com output detalhado e report de cobertura.
 

@@ -1,12 +1,12 @@
 # /add-route — Criar nova API route
 
-> **CATₓ ATIVO** — Ler `.claude/AGENT-PROTOCOL.md` antes de executar.
-> Heartbeat: 10/9. Verbo: CRIO. Nova route = novo artefato.
-> Ωobj = API route funcional seguindo padrões do projeto
-> Ωin = domain + action + method
-> Ωout = arquivo route.ts + teste de integração
-> Ωcon = verifyWorkspaceAccess() + Zod validation + error handling
-> Ωcrit = typecheck passa + teste passa + pattern consistente
+> **Protocolo: Intake → Armed → Proof → Exec** (`.claude/AGENT-PROTOCOL.md`)
+> INTAKE: absorver tarefa "add-route" → extrair famílias → congelar Ω → b=1
+> ARMED: resolver f(x)=1+x/10 → heartbeat=10/9 → desbloquear execução
+> Verbo: CRIO. Ωobj = API route funcional
+> Ωin = domain + action + method. Ωout = route.ts + teste
+> Ωcon = verifyWorkspaceAccess() + Zod + error handling
+> Ωcrit = typecheck + teste passa. Output DEVE conter TaskResult + Proof₁₀/₉.
 
 Gerar uma nova API route seguindo os padrões do projeto.
 

@@ -1,11 +1,12 @@
 # /db — Operações de banco de dados
 
-> **CATₓ ATIVO** — Ler `.claude/AGENT-PROTOCOL.md` antes de executar.
-> Heartbeat: 10/9. Verbo: PROCESSO + VERIFICO. DB ops = processar estado do banco.
-> Ωobj = executar operação de banco solicitada
-> Ωcon = NUNCA editar migration aplicada + RLS obrigatório + backward compatible
-> Ωcrit = operação completa sem erro + dados consistentes
-> Ωedge = migration destrutiva (DROP) → CONFIRMAR com usuário antes
+> **Protocolo: Intake → Armed → Proof → Exec** (`.claude/AGENT-PROTOCOL.md`)
+> INTAKE: absorver tarefa "db" → extrair famílias → congelar Ω → b=1
+> ARMED: resolver f(x)=1+x/10 → heartbeat=10/9 → desbloquear execução
+> Verbo: PROCESSO + VERIFICO. Ωobj = operação de banco solicitada
+> Ωcon = NUNCA editar migration aplicada + RLS obrigatório
+> Ωcrit = operação sem erro + dados consistentes
+> Ωedge = DROP → CONFIRMAR antes. Output DEVE conter TaskResult + Proof₁₀/₉.
 
 ## Operações disponíveis
 

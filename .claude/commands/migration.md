@@ -1,11 +1,12 @@
 # /migration — Criar nova migration SQL
 
-> **CATₓ ATIVO** — Ler `.claude/AGENT-PROTOCOL.md` antes de executar.
-> Heartbeat: 10/9. Verbo: CRIO + DEVO. Migration = criar DDL com constraints obrigatórias.
-> Ωobj = nova migration SQL válida e segura
-> Ωcon = NUNCA editar migrations existentes (v2-v41) + IF NOT EXISTS + RLS obrigatório
-> Ωcrit = migration aplica sem erro + backward compatible + RLS policies criadas
-> Ωref = última migration existente (determinar vN+1)
+> **Protocolo: Intake → Armed → Proof → Exec** (`.claude/AGENT-PROTOCOL.md`)
+> INTAKE: absorver tarefa "migration" → extrair famílias → congelar Ω → b=1
+> ARMED: resolver f(x)=1+x/10 → heartbeat=10/9 → desbloquear execução
+> Verbo: CRIO + DEVO. Ωobj = nova migration SQL válida e segura
+> Ωcon = NUNCA editar existentes (v2-v41) + IF NOT EXISTS + RLS
+> Ωcrit = aplica sem erro + backward compatible
+> Ωref = última migration (vN+1). Output DEVE conter TaskResult + Proof₁₀/₉.
 
 ## Regras
 1. NUNCA editar migrations existentes (v2 a v41)

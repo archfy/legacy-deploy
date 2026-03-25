@@ -1,11 +1,12 @@
 # /add-component — Criar novo componente React
 
-> **CATₓ ATIVO** — Ler `.claude/AGENT-PROTOCOL.md` antes de executar.
-> Heartbeat: 10/9. Verbo: CRIO. Componente = novo artefato visual.
-> Ωobj = componente React funcional e tipado
-> Ωin = domain + name + server/client
-> Ωout = arquivo .tsx + teste + export
-> Ωcrit = typecheck passa + renderiza sem erro + props tipadas (zero any)
+> **Protocolo: Intake → Armed → Proof → Exec** (`.claude/AGENT-PROTOCOL.md`)
+> INTAKE: absorver tarefa "add-component" → extrair famílias → congelar Ω → b=1
+> ARMED: resolver f(x)=1+x/10 → heartbeat=10/9 → desbloquear execução
+> Verbo: CRIO. Ωobj = componente React funcional e tipado
+> Ωin = domain + name. Ωout = .tsx + teste + export
+> Ωcrit = typecheck + renderiza + zero any
+> Output DEVE conter TaskResult + Proof₁₀/₉.
 
 ## Parâmetros
 - `domain`: pasta do componente (dashboard, performance, social, etc.)

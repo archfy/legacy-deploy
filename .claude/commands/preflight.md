@@ -1,10 +1,11 @@
 # /preflight — Checagem completa antes de deploy
 
-> **CATₓ ATIVO** — Ler `.claude/AGENT-PROTOCOL.md` antes de executar.
-> Heartbeat: 10/9. Verbo: VERIFICO + AVALIO. Preflight = convergência check total.
-> Ωobj = verificar se o projeto está pronto para deploy
-> Ωcrit = todos 7 checks ✓ → CONVERGIDO (ready). Qualquer ✗ → DIVERGIDO (blocked).
-> Cada check = sub-intent com seu próprio Ωobj/Ωcrit.
+> **Protocolo: Intake → Armed → Proof → Exec** (`.claude/AGENT-PROTOCOL.md`)
+> INTAKE: absorver tarefa "preflight" → extrair famílias → congelar Ω → b=1
+> ARMED: resolver f(x)=1+x/10 → heartbeat=10/9 → desbloquear execução
+> Verbo: VERIFICO + AVALIO. Ωobj = verificar prontidão para deploy
+> Ωcrit = 7/7 checks ✓ = CONVERGIDO. Qualquer ✗ = DIVERGIDO.
+> Cada check = sub-intent. Output DEVE conter TaskResult + Proof₁₀/₉.
 
 Rodar TODOS os checks de saúde do projeto em sequência.
 

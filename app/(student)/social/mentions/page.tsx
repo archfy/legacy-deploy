@@ -1,13 +1,14 @@
 "use client"
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, Suspense } from 'react'
 import PostCard from '@/components/social/PostCard'
 import PostDetailModal from '@/components/social/PostDetailModal'
 import MentionsFilters from '@/components/social/MentionsFilters'
 import MentionStatsBar from '@/components/social/MentionStatsBar'
+import { useWorkspaceContext } from '@/lib/workspace-context'
 import type { Mention } from '@/lib/social-listening/types'
 
-export default function MentionsPage() {
+function MentionsContent() {
   const [mentions, setMentions] = useState<Mention[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -15,9 +16,7 @@ export default function MentionsPage() {
   const [typeFilter, setTypeFilter] = useState('')
   const [sentimentFilter, setSentimentFilter] = useState('')
 
-  const workspaceId = typeof window !== 'undefined'
-    ? new URLSearchParams(window.location.search).get('workspace_id') ?? ''
-    : ''
+  const { workspaceId } = useWorkspaceContext()
 
   const load = useCallback(async () => {
     if (!workspaceId) return
@@ -117,5 +116,13 @@ export default function MentionsPage() {
 
       <PostDetailModal mention={selected} onClose={() => setSelected(null)} />
     </div>
+  )
+}
+
+export default function MentionsPage() {
+  return (
+    <Suspense fallback={<p className="text-sm text-text-muted py-4">Carregando menções...</p>}>
+      <MentionsContent />
+    </Suspense>
   )
 }

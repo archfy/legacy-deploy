@@ -7,10 +7,12 @@ import PlannerClient from '../PlannerClient'
 
 interface Props {
   params: Promise<{ year: string }>
+  searchParams: Promise<{ tab?: string }>
 }
 
-export default async function PlanejamentoMidiaYearPage({ params }: Props) {
+export default async function PlanejamentoMidiaYearPage({ params, searchParams }: Props) {
   const { year: yearParam } = await params
+  const { tab } = await searchParams
   const year = parseInt(yearParam, 10)
   if (isNaN(year) || year < 2020 || year > 2040) redirect('/ferramentas/planejamento-midia')
 
@@ -62,6 +64,7 @@ export default async function PlanejamentoMidiaYearPage({ params }: Props) {
         is_realizado: (m as MediaPlanMetric).is_realizado ?? false,
       }))}
       initialMetadata={initialMetadata}
+      initialTab={tab === 'sales_forecast' ? 'sales_forecast' : 'midia_plan'}
     />
   )
 }
